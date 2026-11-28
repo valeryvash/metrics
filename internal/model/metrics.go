@@ -24,6 +24,14 @@ type Metrics struct {
 	Hash  string   `json:"hash,omitempty"`
 }
 
+func NewGauge(name string, v float64) Metrics {
+	return Metrics{ID: name, MType: Gauge, Value: &v}
+}
+
+func NewCounter(name string, d int64) Metrics {
+	return Metrics{ID: name, MType: Counter, Delta: &d}
+}
+
 var (
 	ErrMetricNameIsEmpty = errors.New("metric name is empty")
 	ErrUnknowMetricType  = errors.New("unkown metric type")
