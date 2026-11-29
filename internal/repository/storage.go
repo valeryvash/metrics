@@ -20,10 +20,13 @@ func (m *MemStorage) UpsertGauge(g models.Metrics) error {
 	defer m.mu.Unlock()
 
 	name := g.ToMetricName()
-	v := m.storage[name]
-	v.Value = g.Value
-
-	m.storage[name] = v
+	v, ok := m.storage[name]
+	if ok {
+		v.Value = g.Value
+		m.storage[name] = v
+	} else {
+		m.storage[name] = g
+	}
 
 	return nil
 }
@@ -34,12 +37,12 @@ func (m *MemStorage) AddCounter(c models.Metrics) error {
 
 	name := c.ToMetricName()
 	v, ok := m.storage[name]
-	if !ok {
-		v.Delta = c.Delta
-	} else {
+	if ok {
 		*v.Delta += *c.Delta
+		m.storage[name] = v
+	} else {
+		m.storage[name] = c
 	}
-	m.storage[name] = v
 
 	return nil
 }

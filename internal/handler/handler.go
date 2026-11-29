@@ -7,6 +7,7 @@ import (
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
+//go:generate mockery --name=Service --output=mocks --outpkg=mocks
 type Service interface {
 	UpdateMetric(models.Metrics) error
 }
@@ -20,44 +21,12 @@ func NewHandler(service Service) *Handler {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		badRequest(w)
-		return
-	}
-
-	path := strings.Trim(r.URL.Path, "/")
-	parts := strings.Split(path, "/")
-
 	switch {
-	case len(parts) != 4:
-		notFoundRequest(w)
-		return
-	case parts[0] != "update":
+	case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/update/"):
+		h.Update(w, r)
+	default:
 		badRequest(w)
-		return
-	case parts[2] == "":
-		notFoundRequest(w)
-		return
 	}
-
-	var (
-		m models.Metrics
-		err error
-	)
-
-	m, err = models.NewMetric(parts[1], parts[3])
-	if err != nil {
-		badRequest(w)
-		return
-	}
-
-	err = h.UpdateMetric(m)
-	if err != nil {
-		badRequest(w)
-		return
-	}
-
-	ok(w)
 }
 
 func badRequest(w http.ResponseWriter) {
@@ -69,5 +38,6 @@ func notFoundRequest(w http.ResponseWriter) {
 }
 
 func ok(w http.ResponseWriter) {
+	w.Header().Add("Content-Type", "text/plain")
 	w.WriteHeader(http.StatusOK)
 }

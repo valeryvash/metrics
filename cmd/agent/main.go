@@ -16,7 +16,7 @@ func main() {
 	collector := agent.NewCollectorService(pollInterval)
 	sender := agent.NewSenderService(serverAddr)
 
-	agent := agent.NewAgent(collector, sender, reportInterval)
+	agnt := agent.NewAgent(collector, sender, reportInterval)
 
-	agent.Run()
+	agnt.Run()
 }

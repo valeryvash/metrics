@@ -11,12 +11,12 @@ import (
 
 func main() {
 	storage := repository.NewMemStorage()
-	service := service.NewService(storage)
-	handler := handler.NewHandler(service)
+	serv := service.NewService(storage)
+	h := handler.NewHandler(serv)
 
 	server := http.Server{
 		Addr:    "localhost:8080",
-		Handler: handler,
+		Handler: h,
 	}
 
 	if err := server.ListenAndServe(); err != nil {

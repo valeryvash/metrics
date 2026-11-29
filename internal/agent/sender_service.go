@@ -2,9 +2,9 @@ package agent
 
 import (
 	"fmt"
-	"log"
 	"net/http"
 	"strconv"
+	"time"
 
 	models "github.com/valeryvash/metrics/internal/model"
 )
@@ -15,7 +15,12 @@ type SenderService struct {
 }
 
 func NewSenderService(serverAddr string) *SenderService {
-	return &SenderService{client: &http.Client{}, serverAddr: serverAddr}
+	return &SenderService{
+		client:     &http.Client{
+			Timeout: 5 * time.Second,
+		},
+		serverAddr: serverAddr,
+	}
 }
 
 func (s *SenderService) getUpdatePath(m models.Metrics) (string, error) {
@@ -32,9 +37,14 @@ func (s *SenderService) getUpdatePath(m models.Metrics) (string, error) {
 }
 
 func (s *SenderService) postMetric(path string) error {
-	resp, err := s.client.Post(path, "text/plain", nil)
+	req, err := http.NewRequest(http.MethodPost, path, nil)
 	if err != nil {
-		return fmt.Errorf("path [%s] err: %w", path, err)
+		return fmt.Errorf("path [%s] new request err: %w", path, err)
+	}
+
+	resp, err := s.client.Do(req)
+	if err != nil {
+		return fmt.Errorf("path [%s] client do err: %w", path, err)
 	}
 	defer resp.Body.Close()
 
@@ -58,7 +68,6 @@ func (s *SenderService) SendMetrics(m []models.Metrics) error {
 
 	for _, p := range paths {
 		if err := s.postMetric(p); err != nil {
-			log.Printf("error for path: %s", p)
 			return err
 		}
 	}

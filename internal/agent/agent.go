@@ -6,13 +6,13 @@ import (
 
 	models "github.com/valeryvash/metrics/internal/model"
 )
-
+//go:generate mockery --name=Collector --output=mocks --outpkg=mocks
 type Collector interface {
 	GrabMetrics() []models.Metrics
 	RunUpdate()
 }
 
-
+//go:generate mockery --name=Sender --output=mocks --outpkg=mocks
 type Sender interface {
 	SendMetrics([]models.Metrics) error
 }

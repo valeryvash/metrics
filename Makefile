@@ -12,6 +12,12 @@ abuild:
 	go build -o ./cmd/agent/agent ./cmd/agent/main.go
 
 build: sbuild abuild
+
+srun:
+	go run ./cmd/server/main.go
+
+arun:
+	go run ./cmd/agent/main.go
 	
 sclean:
 	rm ./cmd/server/server 
@@ -27,6 +33,9 @@ test1:
     -source-path=.
 
 test2:
-	metricstest -test.v -test.run="^TestIteration2[AB]*$$" \
+	metricstest_v2 -test.v -test.run="^TestIteration2[AB]*$$" \
 	-source-path=. \
 	-agent-binary-path=cmd/agent/agent
+
+generate:
+	@go generate ./...

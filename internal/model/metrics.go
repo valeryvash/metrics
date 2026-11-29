@@ -32,52 +32,42 @@ func NewCounter(name string, d int64) Metrics {
 	return Metrics{ID: name, MType: Counter, Delta: &d}
 }
 
-var (
-	ErrMetricNameIsEmpty = errors.New("metric name is empty")
-	ErrUnknowMetricType  = errors.New("unkown metric type")
-	ErrMustNotBeNil      = errors.New("must not be nil")
-)
-
-func NewMetric(mType string, value string) (Metrics, error) {
-	m := Metrics{}
-
+func NewMetric(mType string, name string, value string) (Metrics, error) {
 	switch mType {
 	case Counter:
-		m.MType = Counter
 		delta, err := strconv.ParseInt(value, 10, 64)
 		if err != nil {
-			return m, err
+			return Metrics{}, err
 		}
-		m.Delta = &delta
+		return NewCounter(name, delta), nil
 	case Gauge:
-		m.MType = Gauge
 		value, err := strconv.ParseFloat(value, 64)
 		if err != nil {
-			return m, err
+			return Metrics{}, err
 		}
-		m.Value = &value
+		return NewGauge(name, value), nil
 	default:
-		return m, fmt.Errorf("%w: %s", ErrUnknowMetricType, m.MType)
+		return Metrics{}, fmt.Errorf("%w: %s", ErrUnknowMetricType, mType)
 	}
-	return m, nil
 }
 
 func (m *Metrics) Validate() (err error) {
 	if m.ID == "" {
-		errors.Join(err, ErrMetricNameIsEmpty)
+		err = errors.Join(err, ErrMetricNameIsEmpty)
 	}
 	switch {
 	case m.MType == Counter && m.Delta == nil:
-		errors.Join(err, fmt.Errorf("%s %w", "delta", ErrMustNotBeNil))
+		err = errors.Join(err, fmt.Errorf("%s %w", "delta", ErrMustNotBeNil))
 	case m.MType == Gauge && m.Value == nil:
-		errors.Join(err, fmt.Errorf("%s %w", "value", ErrMustNotBeNil))
-	default:
-		errors.Join(err, fmt.Errorf("%w: %s", ErrUnknowMetricType, m.MType))
+		err = errors.Join(err, fmt.Errorf("%s %w", "value", ErrMustNotBeNil))
+	case m.MType != Counter && m.MType != Gauge:
+		err = errors.Join(err, fmt.Errorf("%w: %s", ErrUnknowMetricType, m.MType))
 	}
 
-	return
+	return err
 }
 
+// NOTE: Структура для in-memory хранилища
 type MetricName struct {
 	Name string
 	Type string

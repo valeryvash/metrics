@@ -6,18 +6,19 @@ import (
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
+//go:generate mockery --name=Repository --output=mocks --outpkg=mocks
 type Repository interface {
 	UpsertGauge(models.Metrics) error
 	AddCounter(models.Metrics) error
 }
 
 type Service struct {
-	Repository
+	r Repository
 }
 
 func NewService(r Repository) *Service {
 	return &Service{
-		Repository: r,
+		r: r,
 	}
 }
 
@@ -29,9 +30,9 @@ func (s *Service) UpdateMetric(m models.Metrics) (err error) {
 
 	switch m.MType {
 	case models.Gauge:
-		err = s.UpsertGauge(m)
+		err = s.r.UpsertGauge(m)
 	case models.Counter:
-		err = s.AddCounter(m)
+		err = s.r.AddCounter(m)
 	default:
 		return fmt.Errorf("%w: %s", models.ErrUnknowMetricType, m.MType)
 	}
