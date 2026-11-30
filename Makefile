@@ -1,4 +1,4 @@
-.PHONY: statictest sbuild abuild build sclean aclean clean test1 test2 test3 test4 generate
+.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 generate
 
 statictest:
 	STATIC_TEST=$$(command -v statictest); \
@@ -27,6 +27,9 @@ aclean:
 
 clean: sclean aclean
 
+test0:
+	go test -count=1 -v ./...
+
 test1:
 	metricstest_v2 -test.v -test.run="^TestIteration1$$" \
     -binary-path=cmd/server/server \
@@ -54,7 +57,8 @@ test4:
 	-binary-path=cmd/server/server \
 	-server-port=$$SERVER_PORT \
 	-source-path=.
-	
+
+test: test0 test1 test2 test3 test4
 
 generate:
 	@go generate ./...

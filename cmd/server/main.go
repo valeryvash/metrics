@@ -2,7 +2,9 @@ package main
 
 import (
 	"log"
+	"os"
 
+	"github.com/valeryvash/metrics/internal/config"
 	"github.com/valeryvash/metrics/internal/engine"
 	"github.com/valeryvash/metrics/internal/handler"
 	"github.com/valeryvash/metrics/internal/repository"
@@ -10,9 +12,10 @@ import (
 )
 
 func main() {
-	var (
-		serverBindAddress = "localhost:8080"
-	)
+	sConfig, err := config.NewServerConfig(os.Args[1:])
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	storage := repository.NewMemStorage()
 	serv := service.NewService(storage)
@@ -21,7 +24,7 @@ func main() {
 	e := engine.NewGinEngine()
 	h.RegisterRoutesGIN(e)
 
-	if err := e.Run(serverBindAddress); err != nil {
+	if err = e.Run(sConfig.BindAddress); err != nil {
 		log.Fatal(err)
 	}
 }

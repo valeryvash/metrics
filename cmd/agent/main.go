@@ -1,22 +1,23 @@
 package main
 
 import (
-	"time"
+	"log"
+	"os"
 
 	"github.com/valeryvash/metrics/internal/agent"
+	"github.com/valeryvash/metrics/internal/config"
 )
 
 func main() {
-	var (
-		pollInterval   = 2 * time.Second
-		reportInterval = 10 * time.Second
-		serverAddr     = "localhost:8080"
-	)
+	aConfig, err := config.NewAgentConfig(os.Args[1:])
+	if err != nil {
+		log.Fatal(err)
+	}
 
-	collector := agent.NewCollectorService(pollInterval)
-	sender := agent.NewSenderService(serverAddr)
+	collector := agent.NewCollectorService(aConfig.PollInterval)
+	sender := agent.NewSenderService(aConfig.ServerAddress)
 
-	agnt := agent.NewAgent(collector, sender, reportInterval)
+	agnt := agent.NewAgent(collector, sender, aConfig.ReportInterval)
 
 	agnt.Run()
 }
