@@ -2,40 +2,28 @@ package handler
 
 import (
 	"net/http"
-	"strings"
 
+	"github.com/gin-gonic/gin"
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
-func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
-	path := strings.Trim(r.URL.Path, "/")
-	parts := strings.Split(path, "/")
-
-	switch {
-	case len(parts) != 4:
-		notFoundRequest(w)
-		return
-	case parts[2] == "":
-		notFoundRequest(w)
-		return
-	}
-
+func (h *Handler) Update(c *gin.Context) {
 	var (
 		m   models.Metrics
 		err error
 	)
 
-	m, err = models.NewMetric(parts[1], parts[2], parts[3])
+	m, err = newUpdateRequest(c)
 	if err != nil {
-		badRequest(w)
+		errBadRequest(c)
 		return
 	}
 
-	err = h.UpdateMetric(m)
+	err = h.s.UpdateMetric(m)
 	if err != nil {
-		badRequest(w)
+		errBadRequest(c)
 		return
 	}
 
-	ok(w)
+	c.Status(http.StatusOK)
 }

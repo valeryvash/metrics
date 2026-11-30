@@ -2,42 +2,39 @@ package handler
 
 import (
 	"net/http"
-	"strings"
 
+	"github.com/gin-gonic/gin"
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
 //go:generate mockery --name=Service --output=mocks --outpkg=mocks
 type Service interface {
 	UpdateMetric(models.Metrics) error
+	GetMetricByName(models.MetricName) (models.Metrics, error)
+	GetAllMetrics() ([]models.Metrics, error)
 }
 
 type Handler struct {
-	Service
+	s Service
 }
 
-func NewHandler(service Service) *Handler {
-	return &Handler{service}
+func NewHandler(s Service) *Handler {
+	return &Handler{s: s}
 }
 
-func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	switch {
-	case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/update/"):
-		h.Update(w, r)
-	default:
-		badRequest(w)
-	}
+func (h *Handler) RegisterRoutesGIN(e *gin.Engine) {
+	e.POST("/update/:type/:name/:value", h.Update)
+	e.GET("/value/:type/:name", h.GetByName)
+	e.GET("/", h.GetAll)
+
+	e.NoRoute(errNotFound)
+	e.NoMethod(errBadRequest)
 }
 
-func badRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusBadRequest)
+func errBadRequest(c *gin.Context) {
+	c.Status(http.StatusBadRequest)
 }
 
-func notFoundRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusNotFound)
-}
-
-func ok(w http.ResponseWriter) {
-	w.Header().Add("Content-Type", "text/plain")
-	w.WriteHeader(http.StatusOK)
+func errNotFound(c *gin.Context) {
+	c.Status(http.StatusNotFound)
 }

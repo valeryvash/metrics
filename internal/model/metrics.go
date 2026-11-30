@@ -73,9 +73,32 @@ type MetricName struct {
 	Type string
 }
 
+func (m MetricName) Validate() (err error) {
+	if m.Name == "" {
+		err = errors.Join(err, ErrMetricNameIsEmpty)
+	}
+
+	if m.Type != Counter && m.Type != Gauge {
+		err = errors.Join(err, fmt.Errorf("%w: %s", ErrUnknowMetricType, m.Type))
+	}
+
+	return err
+}
+
 func (m *Metrics) ToMetricName() MetricName {
 	return MetricName{
 		Name: m.ID,
 		Type: m.MType,
 	}
+}
+
+func NewMetricTypeName(mType string, name string) (MetricName, error) {
+	if mType != Counter && mType != Gauge {
+		return MetricName{}, fmt.Errorf("%w: %s", ErrUnknowMetricType, mType)
+	}
+
+	return MetricName{
+		Type: mType,
+		Name: name,
+	}, nil
 }

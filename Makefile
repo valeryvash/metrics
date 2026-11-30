@@ -1,4 +1,4 @@
-.PHONY: statictest sbuild abuild build sclean aclean clean test1 test2
+.PHONY: statictest sbuild abuild build sclean aclean clean test1 test2 test3 test4 generate
 
 statictest:
 	STATIC_TEST=$$(command -v statictest); \
@@ -18,9 +18,9 @@ srun:
 
 arun:
 	go run ./cmd/agent/main.go
-	
+
 sclean:
-	rm ./cmd/server/server 
+	rm ./cmd/server/server
 
 aclean:
 	rm ./cmd/agent/agent
@@ -36,6 +36,25 @@ test2:
 	metricstest_v2 -test.v -test.run="^TestIteration2[AB]*$$" \
 	-source-path=. \
 	-agent-binary-path=cmd/agent/agent
+
+test3:
+	metricstest_v2 -test.v -test.run="^TestIteration3[AB]*$$" \
+    -source-path=. \
+    -agent-binary-path=cmd/agent/agent \
+    -binary-path=cmd/server/server
+
+test4:
+	SERVER_PORT=$$(random unused-port); \
+	echo "Using port: $$SERVER_PORT"; \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$(random tempfile); \
+	echo "Using tempfile: $$TEMP_FILE"; \
+	metricstest_v2 -test.v -test.run="^TestIteration4$$" \
+	-agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+	
 
 generate:
 	@go generate ./...

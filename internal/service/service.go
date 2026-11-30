@@ -10,6 +10,8 @@ import (
 type Repository interface {
 	UpsertGauge(models.Metrics) error
 	AddCounter(models.Metrics) error
+	GetMetricByName(models.MetricName) (models.Metrics, error)
+	GetAll() ([]models.Metrics, error)
 }
 
 type Service struct {
@@ -38,4 +40,26 @@ func (s *Service) UpdateMetric(m models.Metrics) (err error) {
 	}
 
 	return err
+}
+
+func (s *Service) GetMetricByName(m models.MetricName) (models.Metrics, error) {
+	if err := m.Validate(); err != nil {
+		return models.Metrics{}, err
+	}
+
+	resp, err := s.r.GetMetricByName(m)
+	if err != nil {
+		return models.Metrics{}, err
+	}
+
+	return resp, nil
+}
+
+func (s *Service) GetAllMetrics() ([]models.Metrics, error) {
+	resp, err := s.r.GetAll()
+	if err != nil {
+		return nil, err
+	}
+
+	return resp, nil
 }

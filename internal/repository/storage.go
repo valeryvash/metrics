@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"fmt"
 	"sync"
 
 	models "github.com/valeryvash/metrics/internal/model"
@@ -45,4 +46,28 @@ func (m *MemStorage) AddCounter(c models.Metrics) error {
 	}
 
 	return nil
+}
+
+func (m *MemStorage) GetMetricByName(mName models.MetricName) (models.Metrics, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	resp, ok := m.storage[mName]
+	if !ok {
+		return models.Metrics{}, fmt.Errorf("%w (name/type): %s/%s", models.ErrMetricNotFoundByName, mName.Name, mName.Type)
+	}
+
+	return resp, nil
+}
+
+func (m *MemStorage) GetAll() ([]models.Metrics, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	resp := make([]models.Metrics, 0, len(m.storage))
+	for _, v := range m.storage{
+		resp = append(resp, v)
+	}
+
+	return resp, nil
 }

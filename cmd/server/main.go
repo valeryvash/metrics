@@ -2,24 +2,26 @@ package main
 
 import (
 	"log"
-	"net/http"
 
+	"github.com/valeryvash/metrics/internal/engine"
 	"github.com/valeryvash/metrics/internal/handler"
 	"github.com/valeryvash/metrics/internal/repository"
 	"github.com/valeryvash/metrics/internal/service"
 )
 
 func main() {
+	var (
+		serverBindAddress = "localhost:8080"
+	)
+
 	storage := repository.NewMemStorage()
 	serv := service.NewService(storage)
 	h := handler.NewHandler(serv)
 
-	server := http.Server{
-		Addr:    "localhost:8080",
-		Handler: h,
-	}
+	e := engine.NewGinEngine()
+	h.RegisterRoutesGIN(e)
 
-	if err := server.ListenAndServe(); err != nil {
+	if err := e.Run(serverBindAddress); err != nil {
 		log.Fatal(err)
 	}
 }

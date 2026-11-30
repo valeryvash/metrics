@@ -69,3 +69,92 @@ func TestUpdateMetric(t *testing.T) {
 		})
 	}
 }
+
+func TestGetMetricByName(t *testing.T) {
+
+	for _, testCase := range []struct {
+		name          string
+		inMetrics     models.MetricName
+		repository    func(*sMock.Repository)
+		expectedError bool
+	}{
+		{
+			name:          "invalid struct: no name - validation error",
+			inMetrics:     models.MetricName{Type: models.Gauge, Name: ""},
+			repository:    func(r *sMock.Repository) {},
+			expectedError: true,
+		},
+		{
+			name:      "valid struct, success - ok",
+			inMetrics: models.MetricName{Type: models.Gauge, Name: "name"},
+			repository: func(r *sMock.Repository) {
+				m := models.MetricName{Type: models.Gauge, Name: "name"}
+				r.EXPECT().GetMetricByName(m).Times(1).Return(models.Metrics{}, nil)
+			},
+			expectedError: false,
+		},
+		{
+			name:      "repo error",
+			inMetrics: models.MetricName{Type: models.Gauge, Name: "name"},
+			repository: func(r *sMock.Repository) {
+				m := models.MetricName{Type: models.Gauge, Name: "name"}
+				r.EXPECT().GetMetricByName(m).Times(1).Return(models.Metrics{}, errors.New("error"))
+			},
+			expectedError: true,
+		},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			mockRepository := sMock.NewRepository(t)
+			testCase.repository(mockRepository)
+
+			srv := service.NewService(mockRepository)
+
+			_, err := srv.GetMetricByName(testCase.inMetrics)
+
+			if testCase.expectedError {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestGetAll(t *testing.T) {
+
+	for _, testCase := range []struct {
+		name          string
+		repository    func(*sMock.Repository)
+		expectedError bool
+	}{
+		{
+			name: "valid struct, success - ok",
+			repository: func(r *sMock.Repository) {
+				r.EXPECT().GetAll().Times(1).Return([]models.Metrics{}, nil)
+			},
+			expectedError: false,
+		},
+		{
+			name: "repo error",
+			repository: func(r *sMock.Repository) {
+				r.EXPECT().GetAll().Times(1).Return(nil, errors.New("error"))
+			},
+			expectedError: true,
+		},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			mockRepository := sMock.NewRepository(t)
+			testCase.repository(mockRepository)
+
+			srv := service.NewService(mockRepository)
+
+			_, err := srv.GetAllMetrics()
+
+			if testCase.expectedError {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
