@@ -42,3 +42,12 @@ git fetch template && git checkout template/v2 .github
 - **Clean Architecture**
 - **Hexagonal Architecture**
 - **Layered Architecture**
+
+## TODO: 
+ - поправить варнинги mockery
+ - попробовать ogen вместо gin (расписать пункт в README.MD)
+ - расписать Makefile в README.MD
+ - использовать sh для Makefile
+ - доабвить проверку что go gengerate не создаёт новых файлов (полезно при тестировании в ci/cd)
+ - context для управления жизненным циклом приложения
+ - add todos :)
