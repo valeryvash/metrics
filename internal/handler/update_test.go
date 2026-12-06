@@ -221,7 +221,7 @@ func TestGetAllHandler(t *testing.T) {
 			service: func(m *hMock.Service) {
 				m.EXPECT().GetAllMetrics().Times(1).Return(nil, errors.New("error"))
 			},
-			wantStatus: 400,
+			wantStatus: 500,
 		},
 		{
 			name:       "fail to patch",

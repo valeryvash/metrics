@@ -11,7 +11,7 @@ import (
 func (h *Handler) GetAll(c *gin.Context) {
 	m, err := h.s.GetAllMetrics()
 	if err != nil {
-		errBadRequest(c)
+		errInternalServerError(c)
 		return
 	}
 

@@ -35,6 +35,10 @@ func errBadRequest(c *gin.Context) {
 	c.Status(http.StatusBadRequest)
 }
 
+func errInternalServerError(c *gin.Context) {
+	c.Status(http.StatusInternalServerError)
+}
+
 func errNotFound(c *gin.Context) {
 	c.Status(http.StatusNotFound)
 }
