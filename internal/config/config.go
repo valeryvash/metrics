@@ -12,14 +12,12 @@ type ServerConfig struct {
 }
 
 type AgentConfig struct {
-	reportInterval string
 	ReportInterval time.Duration
 	CollectorConfig
 	SenderConfig
 }
 
 type CollectorConfig struct {
-	pollInterval string
 	PollInterval time.Duration
 }
 
@@ -43,18 +41,22 @@ func NewServerConfig(args []string) (ServerConfig, error) {
 }
 
 func NewAgentConfig(args []string) (aConfig AgentConfig, err error) {
+	var (
+		reportInterval string
+		pollInterval   string
+	)
 	set := flag.NewFlagSet("agent", flag.ContinueOnError)
 
 	set.StringVar(&aConfig.ServerAddress, "a", "localhost:8080", "Address for server metrics update")
-	set.StringVar(&aConfig.reportInterval, "r", "10", "reportInterval: period for metrics send")
-	set.StringVar(&aConfig.pollInterval, "p", "2", "pollInterval: period for metrics update")
+	set.StringVar(&reportInterval, "r", "10", "reportInterval: period for metrics send")
+	set.StringVar(&pollInterval, "p", "2", "pollInterval: period for metrics update")
 
 	err = set.Parse(args)
 	if err != nil {
 		return aConfig, fmt.Errorf("failed to parse agent config: %w", err)
 	}
 
-	err = aConfig.ParseStringsToDuration()
+	err = parseStringsToDuration(&aConfig,  pollInterval, reportInterval)
 	if err != nil {
 		return aConfig, fmt.Errorf("failed to parse strings to duration for agent config: %w", err)
 	}
@@ -67,15 +69,15 @@ func NewAgentConfig(args []string) (aConfig AgentConfig, err error) {
 	return aConfig, nil
 }
 
-func (a *AgentConfig) ParseStringsToDuration() (err error) {
-	temp1, err1 := time.ParseDuration(a.pollInterval + "s")
+func parseStringsToDuration(a *AgentConfig, pollInterval, reportInterval string) (err error) {
+	temp1, err1 := time.ParseDuration(pollInterval + "s")
 	if err1 != nil {
 		err = errors.Join(err, err1)
 	} else {
 		a.PollInterval = temp1
 	}
 
-	temp2, err2 := time.ParseDuration(a.reportInterval + "s")
+	temp2, err2 := time.ParseDuration(reportInterval + "s")
 	if err2 != nil {
 		err = errors.Join(err, err2)
 	} else {
