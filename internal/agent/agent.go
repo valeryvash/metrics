@@ -11,6 +11,7 @@ import (
 //go:generate mockery --name=Collector --output=mocks --outpkg=mocks
 type Collector interface {
 	GrabMetrics() []models.Metrics
+	ResetDeltas()
 	RunUpdate()
 }
 
@@ -37,6 +38,7 @@ func (a *Agent) SendMetrics() error {
 	if err := a.s.SendMetrics(a.c.GrabMetrics()); err != nil {
 		return err
 	}
+	a.c.ResetDeltas()
 	return nil
 }
 

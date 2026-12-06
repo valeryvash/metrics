@@ -46,6 +46,13 @@ func (s *CollectorService) GrabMetrics() []models.Metrics {
 	return m
 }
 
+func (s *CollectorService) ResetDeltas() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.pollCount = 0
+}
+
 func (s *CollectorService) UpdateState() {
 	var m runtime.MemStats
 	ms := make([]models.Metrics, 0)

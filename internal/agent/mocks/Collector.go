@@ -67,6 +67,38 @@ func (_c *Collector_GrabMetrics_Call) RunAndReturn(run func() []models.Metrics) 
 	return _c
 }
 
+// ResetDeltas provides a mock function with no fields
+func (_m *Collector) ResetDeltas() {
+	_m.Called()
+}
+
+// Collector_ResetDeltas_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ResetDeltas'
+type Collector_ResetDeltas_Call struct {
+	*mock.Call
+}
+
+// ResetDeltas is a helper method to define mock.On call
+func (_e *Collector_Expecter) ResetDeltas() *Collector_ResetDeltas_Call {
+	return &Collector_ResetDeltas_Call{Call: _e.mock.On("ResetDeltas")}
+}
+
+func (_c *Collector_ResetDeltas_Call) Run(run func()) *Collector_ResetDeltas_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *Collector_ResetDeltas_Call) Return() *Collector_ResetDeltas_Call {
+	_c.Call.Return()
+	return _c
+}
+
+func (_c *Collector_ResetDeltas_Call) RunAndReturn(run func()) *Collector_ResetDeltas_Call {
+	_c.Run(run)
+	return _c
+}
+
 // RunUpdate provides a mock function with no fields
 func (_m *Collector) RunUpdate() {
 	_m.Called()
