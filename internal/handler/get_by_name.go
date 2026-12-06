@@ -28,7 +28,7 @@ func (h *Handler) GetByName(c *gin.Context) {
 			errNotFound(c)
 			return
 		}
-		errBadRequest(c)
+		errInternalServerError(c)
 		return
 	}
 
