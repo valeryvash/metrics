@@ -2,11 +2,15 @@ package handler
 
 import (
 	"fmt"
+	"html"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
 )
+
+const nilConst = ""
 
 func (h *Handler) GetAll(c *gin.Context) {
 	m, err := h.s.GetAllMetrics()
@@ -16,8 +20,32 @@ func (h *Handler) GetAll(c *gin.Context) {
 	}
 
 	var sBuilder strings.Builder
+	sBuilder.WriteString("<!DOCTYPE html><html><body>")
 	for _, v := range m {
-		fmt.Fprintf(&sBuilder, "%#v\r\n", v)
+		temp := fmt.Sprintf("ID: %s | MType: %s | Delta: %s | Value: %s | Hash: %s\r\n",
+			html.EscapeString(v.ID),
+			html.EscapeString(v.MType),
+			getStringFromInt64(v.Delta),
+			getStringFromFloat(v.Value),
+			html.EscapeString(v.Hash),
+		)
+		fmt.Print(&sBuilder, temp)
 	}
-	c.String(http.StatusOK, sBuilder.String())
+	sBuilder.WriteString("</body></html>")
+	
+	c.Data(http.StatusOK, "text/html", []byte(sBuilder.String()))
+}
+
+func getStringFromInt64(i *int64) string {
+	if i == nil {
+		return nilConst
+	}
+	return strconv.FormatInt(*i, 10)
+}
+
+func getStringFromFloat(i *float64) string {
+	if i == nil {
+		return nilConst
+	}
+	return strconv.FormatFloat(*i, 'f', -1, 64)
 }
