@@ -180,12 +180,12 @@ func (_c *Repository_GetMetricByTypeAndName_Call) RunAndReturn(run func(string, 
 	return _c
 }
 
-// UpsertGauge provides a mock function with given fields: _a0
-func (_m *Repository) UpsertGauge(_a0 models.Metrics) error {
+// ReplaceGauge provides a mock function with given fields: _a0
+func (_m *Repository) ReplaceGauge(_a0 models.Metrics) error {
 	ret := _m.Called(_a0)
 
 	if len(ret) == 0 {
-		panic("no return value specified for UpsertGauge")
+		panic("no return value specified for ReplaceGauge")
 	}
 
 	var r0 error
@@ -198,30 +198,30 @@ func (_m *Repository) UpsertGauge(_a0 models.Metrics) error {
 	return r0
 }
 
-// Repository_UpsertGauge_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpsertGauge'
-type Repository_UpsertGauge_Call struct {
+// Repository_ReplaceGauge_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ReplaceGauge'
+type Repository_ReplaceGauge_Call struct {
 	*mock.Call
 }
 
-// UpsertGauge is a helper method to define mock.On call
+// ReplaceGauge is a helper method to define mock.On call
 //   - _a0 models.Metrics
-func (_e *Repository_Expecter) UpsertGauge(_a0 interface{}) *Repository_UpsertGauge_Call {
-	return &Repository_UpsertGauge_Call{Call: _e.mock.On("UpsertGauge", _a0)}
+func (_e *Repository_Expecter) ReplaceGauge(_a0 interface{}) *Repository_ReplaceGauge_Call {
+	return &Repository_ReplaceGauge_Call{Call: _e.mock.On("ReplaceGauge", _a0)}
 }
 
-func (_c *Repository_UpsertGauge_Call) Run(run func(_a0 models.Metrics)) *Repository_UpsertGauge_Call {
+func (_c *Repository_ReplaceGauge_Call) Run(run func(_a0 models.Metrics)) *Repository_ReplaceGauge_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		run(args[0].(models.Metrics))
 	})
 	return _c
 }
 
-func (_c *Repository_UpsertGauge_Call) Return(_a0 error) *Repository_UpsertGauge_Call {
+func (_c *Repository_ReplaceGauge_Call) Return(_a0 error) *Repository_ReplaceGauge_Call {
 	_c.Call.Return(_a0)
 	return _c
 }
 
-func (_c *Repository_UpsertGauge_Call) RunAndReturn(run func(models.Metrics) error) *Repository_UpsertGauge_Call {
+func (_c *Repository_ReplaceGauge_Call) RunAndReturn(run func(models.Metrics) error) *Repository_ReplaceGauge_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -9,7 +9,7 @@ import (
 
 //go:generate mockery --name=Repository --output=mocks --outpkg=mocks
 type Repository interface {
-	UpsertGauge(models.Metrics) error
+	ReplaceGauge(models.Metrics) error
 	AddCounter(models.Metrics) error
 	GetMetricByTypeAndName(mType, name string) (models.Metrics, error)
 	GetAll() ([]models.Metrics, error)
@@ -33,7 +33,7 @@ func (s *Service) UpdateMetric(m models.Metrics) (err error) {
 
 	switch m.MType {
 	case models.Gauge:
-		err = s.r.UpsertGauge(m)
+		err = s.r.ReplaceGauge(m)
 	case models.Counter:
 		err = s.r.AddCounter(m)
 	default:

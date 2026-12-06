@@ -16,18 +16,12 @@ func NewMemStorage() *MemStorage {
 	return &MemStorage{storage: make(map[metricKey]models.Metrics, 0)}
 }
 
-func (m *MemStorage) UpsertGauge(g models.Metrics) error {
+func (m *MemStorage) ReplaceGauge(g models.Metrics) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	name := getMetricKeyFromMetrics(g)
-	v, ok := m.storage[name]
-	if ok {
-		v.Value = g.Value
-		m.storage[name] = v
-	} else {
-		m.storage[name] = g
-	}
+	m.storage[name] = g
 
 	return nil
 }

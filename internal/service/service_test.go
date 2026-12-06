@@ -32,7 +32,7 @@ func TestUpdateMetric(t *testing.T) {
 			name:      "update gauge - ok, UpsertGauge",
 			inMetrics: models.NewGauge("alloc", 1.5),
 			repository: func(r *sMock.Repository) {
-				r.EXPECT().UpsertGauge(models.NewGauge("alloc", 1.5)).Times(1).Return(nil)
+				r.EXPECT().ReplaceGauge(models.NewGauge("alloc", 1.5)).Times(1).Return(nil)
 			},
 			expectedError: false,
 		},
