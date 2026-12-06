@@ -28,7 +28,6 @@ func (h *Handler) RegisterRoutesGIN(e *gin.Engine) {
 	e.GET("/", h.GetAll)
 
 	e.NoRoute(errNotFound)
-	e.NoMethod(errBadRequest)
 }
 
 func errBadRequest(c *gin.Context) {
