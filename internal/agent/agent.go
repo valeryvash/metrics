@@ -4,8 +4,10 @@ import (
 	"log"
 	"time"
 
+	"github.com/valeryvash/metrics/internal/config"
 	models "github.com/valeryvash/metrics/internal/model"
 )
+
 //go:generate mockery --name=Collector --output=mocks --outpkg=mocks
 type Collector interface {
 	GrabMetrics() []models.Metrics
@@ -23,11 +25,11 @@ type Agent struct {
 	reportInterval time.Duration
 }
 
-func NewAgent(c Collector, s Sender, reportInterval time.Duration) *Agent {
+func NewAgent(c Collector, s Sender, config config.AgentConfig) *Agent {
 	return &Agent{
 		c:              c,
 		s:              s,
-		reportInterval: reportInterval,
+		reportInterval: config.ReportInterval,
 	}
 }
 

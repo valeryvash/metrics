@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/valeryvash/metrics/internal/config"
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
@@ -14,12 +15,12 @@ type SenderService struct {
 	serverAddr string
 }
 
-func NewSenderService(serverAddr string) *SenderService {
+func NewSenderService(config config.SenderConfig) *SenderService {
 	return &SenderService{
-		client:     &http.Client{
+		client: &http.Client{
 			Timeout: 5 * time.Second,
 		},
-		serverAddr: serverAddr,
+		serverAddr: config.ServerAddress,
 	}
 }
 

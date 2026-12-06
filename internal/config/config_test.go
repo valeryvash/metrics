@@ -70,9 +70,9 @@ func TestAgentConfig(t *testing.T) {
 			name: "no commandline args, got default values",
 			args: []string{},
 			wantConfig: config.AgentConfig{
-				ServerAddress:  "localhost:8080",
-				ReportInterval: 10 * time.Second,
-				PollInterval:   2 * time.Second,
+				SenderConfig:    config.SenderConfig{"localhost:8080"},
+				ReportInterval:  10 * time.Second,
+				CollectorConfig: config.CollectorConfig{PollInterval: 2 * time.Second},
 			},
 		},
 		{
@@ -83,9 +83,9 @@ func TestAgentConfig(t *testing.T) {
 				"-p", "15",
 			},
 			wantConfig: config.AgentConfig{
-				ServerAddress:  "localhost:9091",
-				ReportInterval: 5 * time.Second,
-				PollInterval:   15 * time.Second,
+				SenderConfig:    config.SenderConfig{"localhost:9091"},
+				ReportInterval:  5 * time.Second,
+				CollectorConfig: config.CollectorConfig{PollInterval: 15 * time.Second},
 			},
 		},
 		{

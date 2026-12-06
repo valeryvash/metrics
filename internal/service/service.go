@@ -40,6 +40,8 @@ func (s *Service) UpdateMetric(m models.Metrics) (err error) {
 	}
 
 	return err
+
+	
 }
 
 func (s *Service) GetMetricByName(m models.MetricName) (models.Metrics, error) {

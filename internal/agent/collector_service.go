@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/valeryvash/metrics/internal/config"
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
@@ -16,8 +17,8 @@ type CollectorService struct {
 	pollInterval time.Duration
 }
 
-func NewCollectorService(pollInterval time.Duration) *CollectorService {
-	return &CollectorService{pollCount: 0, pollInterval: pollInterval}
+func NewCollectorService(config config.CollectorConfig) *CollectorService {
+	return &CollectorService{pollCount: 0, pollInterval: config.PollInterval}
 }
 
 func (s *CollectorService) getPollCountAndIncrease() int64 {

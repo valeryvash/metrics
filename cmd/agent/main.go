@@ -14,10 +14,10 @@ func main() {
 		log.Fatal(err)
 	}
 
-	collector := agent.NewCollectorService(aConfig.PollInterval)
-	sender := agent.NewSenderService(aConfig.ServerAddress)
+	collector := agent.NewCollectorService(aConfig.CollectorConfig)
+	sender := agent.NewSenderService(aConfig.SenderConfig)
 
-	agnt := agent.NewAgent(collector, sender, aConfig.ReportInterval)
+	agnt := agent.NewAgent(collector, sender, aConfig)
 
 	agnt.Run()
 }

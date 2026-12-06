@@ -12,11 +12,19 @@ type ServerConfig struct {
 }
 
 type AgentConfig struct {
-	ServerAddress  string
 	reportInterval string
 	ReportInterval time.Duration
-	pollInterval   string
-	PollInterval   time.Duration
+	CollectorConfig
+	SenderConfig
+}
+
+type CollectorConfig struct {
+	pollInterval string
+	PollInterval time.Duration
+}
+
+type SenderConfig struct {
+	ServerAddress string
 }
 
 func NewServerConfig(args []string) (ServerConfig, error) {
@@ -79,10 +87,10 @@ func (a *AgentConfig) ParseStringsToDuration() (err error) {
 
 func (a AgentConfig) Validate() (err error) {
 	if a.PollInterval > 10*time.Minute || a.PollInterval < 1*time.Second {
-		err = errors.Join(err, fmt.Errorf("poll interval out of range (1 sec:10min): %d", a.PollInterval))
+		err = errors.Join(err, fmt.Errorf("poll interval out of range (1 sec:10min): %s", a.PollInterval))
 	}
 	if a.ReportInterval > 10*time.Minute || a.ReportInterval < 1*time.Second {
-		err = errors.Join(err, fmt.Errorf("report interval out of range (1 sec:10min): %d", a.PollInterval))
+		err = errors.Join(err, fmt.Errorf("report interval out of range (1 sec:10min): %s", a.ReportInterval))
 	}
 
 	return err
