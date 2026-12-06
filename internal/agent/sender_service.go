@@ -42,6 +42,7 @@ func (s *SenderService) postMetric(path string) error {
 	if err != nil {
 		return fmt.Errorf("path [%s] new request err: %w", path, err)
 	}
+	req.Header.Set("Content-Type", "text/plain")
 
 	resp, err := s.client.Do(req)
 	if err != nil {
