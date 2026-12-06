@@ -12,17 +12,17 @@ import (
 
 func (h *Handler) GetByName(c *gin.Context) {
 	var (
-		m   models.MetricName
-		err error
+		gReq getByNameRequest
+		err  error
 	)
 
-	m, err = newGetByNameRequest(c)
+	gReq, err = newGetByNameRequest(c)
 	if err != nil {
 		errBadRequest(c)
 		return
 	}
 
-	metric, err := h.s.GetMetricByName(m)
+	metric, err := h.s.GetMetricByTypeAndName(gReq.Type, gReq.Name)
 	if err != nil {
 		if errors.Is(err, models.ErrMetricNotFoundByName) {
 			errNotFound(c)

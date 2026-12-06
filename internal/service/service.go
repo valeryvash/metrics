@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"fmt"
 
 	models "github.com/valeryvash/metrics/internal/model"
@@ -10,7 +11,7 @@ import (
 type Repository interface {
 	UpsertGauge(models.Metrics) error
 	AddCounter(models.Metrics) error
-	GetMetricByName(models.MetricName) (models.Metrics, error)
+	GetMetricByTypeAndName(mType, name string) (models.Metrics, error)
 	GetAll() ([]models.Metrics, error)
 }
 
@@ -40,16 +41,26 @@ func (s *Service) UpdateMetric(m models.Metrics) (err error) {
 	}
 
 	return err
-
-	
 }
 
-func (s *Service) GetMetricByName(m models.MetricName) (models.Metrics, error) {
-	if err := m.Validate(); err != nil {
+func validateTypeAndName(mType, name string) (err error) {
+	if name == "" {
+		err = errors.Join(err, models.ErrMetricNameIsEmpty)
+	}
+
+	if mType != models.Counter && mType != models.Gauge {
+		err = errors.Join(err, fmt.Errorf("%w: %s", models.ErrUnknowMetricType, mType))
+	}
+
+	return err
+}
+
+func (s *Service) GetMetricByTypeAndName(mType, name string) (models.Metrics, error) {
+	if err := validateTypeAndName(mType, name); err != nil {
 		return models.Metrics{}, err
 	}
 
-	resp, err := s.r.GetMetricByName(m)
+	resp, err := s.r.GetMetricByTypeAndName(mType, name)
 	if err != nil {
 		return models.Metrics{}, err
 	}

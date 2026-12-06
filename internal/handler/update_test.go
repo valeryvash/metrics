@@ -119,9 +119,8 @@ func TestGetByNameHandler(t *testing.T) {
 			path:   "/value/gauge/Alloc",
 			method: http.MethodGet,
 			service: func(m *hMock.Service) {
-				inMetric, _ := models.NewMetricTypeName(models.Gauge, "Alloc")
 				outMetric, _ := models.NewMetric(models.Gauge, "Alloc", "123.0")
-				m.EXPECT().GetMetricByName(inMetric).Times(1).Return(outMetric, nil)
+				m.EXPECT().GetMetricByTypeAndName(models.Gauge, "Alloc").Times(1).Return(outMetric, nil)
 			},
 			wantStatus: 200,
 		},
@@ -130,9 +129,8 @@ func TestGetByNameHandler(t *testing.T) {
 			path:   "/value/counter/PullAmount",
 			method: http.MethodGet,
 			service: func(m *hMock.Service) {
-				inMetric, _ := models.NewMetricTypeName(models.Counter, "PullAmount")
 				outMetric, _ := models.NewMetric(models.Gauge, "PullAmount", "123")
-				m.EXPECT().GetMetricByName(inMetric).Times(1).Return(outMetric, nil)
+				m.EXPECT().GetMetricByTypeAndName(models.Counter, "PullAmount").Times(1).Return(outMetric, nil)
 			},
 			wantStatus: 200,
 		},

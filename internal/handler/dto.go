@@ -10,21 +10,17 @@ type getByNameRequest struct {
 	Name string `uri:"name" binding:"required"`
 }
 
-func (r getByNameRequest) toModel() (models.MetricName, error) {
-	return models.NewMetricTypeName(r.Type, r.Name)
-}
-
-func newGetByNameRequest(c *gin.Context) (models.MetricName, error) {
+func newGetByNameRequest(c *gin.Context) (getByNameRequest, error) {
 	var (
 		gReq getByNameRequest
-		m    models.MetricName
+		err error
 	)
-	err := c.ShouldBindUri(&gReq)
+	err = c.ShouldBindUri(&gReq)
 	if err != nil {
-		return m, err
+		return getByNameRequest{}, err
 	}
 
-	return gReq.toModel()
+	return gReq, nil
 }
 
 type updateRequest struct {

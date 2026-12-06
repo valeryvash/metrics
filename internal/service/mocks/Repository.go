@@ -123,27 +123,27 @@ func (_c *Repository_GetAll_Call) RunAndReturn(run func() ([]models.Metrics, err
 	return _c
 }
 
-// GetMetricByName provides a mock function with given fields: _a0
-func (_m *Repository) GetMetricByName(_a0 models.MetricName) (models.Metrics, error) {
-	ret := _m.Called(_a0)
+// GetMetricByTypeAndName provides a mock function with given fields: mType, name
+func (_m *Repository) GetMetricByTypeAndName(mType string, name string) (models.Metrics, error) {
+	ret := _m.Called(mType, name)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetMetricByName")
+		panic("no return value specified for GetMetricByTypeAndName")
 	}
 
 	var r0 models.Metrics
 	var r1 error
-	if rf, ok := ret.Get(0).(func(models.MetricName) (models.Metrics, error)); ok {
-		return rf(_a0)
+	if rf, ok := ret.Get(0).(func(string, string) (models.Metrics, error)); ok {
+		return rf(mType, name)
 	}
-	if rf, ok := ret.Get(0).(func(models.MetricName) models.Metrics); ok {
-		r0 = rf(_a0)
+	if rf, ok := ret.Get(0).(func(string, string) models.Metrics); ok {
+		r0 = rf(mType, name)
 	} else {
 		r0 = ret.Get(0).(models.Metrics)
 	}
 
-	if rf, ok := ret.Get(1).(func(models.MetricName) error); ok {
-		r1 = rf(_a0)
+	if rf, ok := ret.Get(1).(func(string, string) error); ok {
+		r1 = rf(mType, name)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -151,30 +151,31 @@ func (_m *Repository) GetMetricByName(_a0 models.MetricName) (models.Metrics, er
 	return r0, r1
 }
 
-// Repository_GetMetricByName_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetMetricByName'
-type Repository_GetMetricByName_Call struct {
+// Repository_GetMetricByTypeAndName_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetMetricByTypeAndName'
+type Repository_GetMetricByTypeAndName_Call struct {
 	*mock.Call
 }
 
-// GetMetricByName is a helper method to define mock.On call
-//   - _a0 models.MetricName
-func (_e *Repository_Expecter) GetMetricByName(_a0 interface{}) *Repository_GetMetricByName_Call {
-	return &Repository_GetMetricByName_Call{Call: _e.mock.On("GetMetricByName", _a0)}
+// GetMetricByTypeAndName is a helper method to define mock.On call
+//   - mType string
+//   - name string
+func (_e *Repository_Expecter) GetMetricByTypeAndName(mType interface{}, name interface{}) *Repository_GetMetricByTypeAndName_Call {
+	return &Repository_GetMetricByTypeAndName_Call{Call: _e.mock.On("GetMetricByTypeAndName", mType, name)}
 }
 
-func (_c *Repository_GetMetricByName_Call) Run(run func(_a0 models.MetricName)) *Repository_GetMetricByName_Call {
+func (_c *Repository_GetMetricByTypeAndName_Call) Run(run func(mType string, name string)) *Repository_GetMetricByTypeAndName_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(models.MetricName))
+		run(args[0].(string), args[1].(string))
 	})
 	return _c
 }
 
-func (_c *Repository_GetMetricByName_Call) Return(_a0 models.Metrics, _a1 error) *Repository_GetMetricByName_Call {
+func (_c *Repository_GetMetricByTypeAndName_Call) Return(_a0 models.Metrics, _a1 error) *Repository_GetMetricByTypeAndName_Call {
 	_c.Call.Return(_a0, _a1)
 	return _c
 }
 
-func (_c *Repository_GetMetricByName_Call) RunAndReturn(run func(models.MetricName) (models.Metrics, error)) *Repository_GetMetricByName_Call {
+func (_c *Repository_GetMetricByTypeAndName_Call) RunAndReturn(run func(string, string) (models.Metrics, error)) *Repository_GetMetricByTypeAndName_Call {
 	_c.Call.Return(run)
 	return _c
 }

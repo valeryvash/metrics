@@ -10,7 +10,7 @@ import (
 //go:generate mockery --name=Service --output=mocks --outpkg=mocks
 type Service interface {
 	UpdateMetric(models.Metrics) error
-	GetMetricByName(models.MetricName) (models.Metrics, error)
+	GetMetricByTypeAndName(mType, name string) (models.Metrics, error)
 	GetAllMetrics() ([]models.Metrics, error)
 }
 
