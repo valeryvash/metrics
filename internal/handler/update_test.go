@@ -248,6 +248,11 @@ func TestGetAllHandler(t *testing.T) {
 			require.NoError(t, err)
 
 			require.Equal(t, testCase.wantStatus, w.Result().StatusCode)
+			if testCase.wantStatus == http.StatusOK {
+				body := w.Body.String()
+				require.Contains(t, body, "name1")
+				require.Contains(t, body, "name2")
+			}
 		})
 	}
 }

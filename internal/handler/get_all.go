@@ -20,18 +20,18 @@ func (h *Handler) GetAll(c *gin.Context) {
 	}
 
 	var sBuilder strings.Builder
-	sBuilder.WriteString("<!DOCTYPE html><html><body>")
+	sBuilder.WriteString("<!DOCTYPE html><html><body><ul>")
 	for _, v := range m {
-		temp := fmt.Sprintf("<br> ID: %s | MType: %s | Delta: %s | Value: %s | Hash: %s </br>",
+		fmt.Fprintf(&sBuilder,
+			"<li> ID: %s | MType: %s | Delta: %s | Value: %s | Hash: %s </li>",
 			html.EscapeString(v.ID),
 			html.EscapeString(v.MType),
 			getStringFromInt64(v.Delta),
 			getStringFromFloat(v.Value),
 			html.EscapeString(v.Hash),
 		)
-		sBuilder.WriteString(temp)
 	}
-	sBuilder.WriteString("</body></html>")
+	sBuilder.WriteString("</ul></body></html>")
 
 	c.Data(http.StatusOK, "text/html", []byte(sBuilder.String()))
 }
