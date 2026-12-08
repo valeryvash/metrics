@@ -17,13 +17,8 @@ type CollectorService struct {
 	pollInterval time.Duration
 }
 
-func NewCollectorService(config config.CollectorConfig) *CollectorService {
-	return &CollectorService{pollCount: 0, pollInterval: config.PollInterval}
-}
-
-func (s *CollectorService) getPollCountAndIncrease() int64 {
-	s.pollCount++
-	return s.pollCount - 1
+func NewCollectorService(cfg config.CollectorConfig) *CollectorService {
+	return &CollectorService{pollCount: 0, pollInterval: cfg.PollInterval}
 }
 
 func (s *CollectorService) RunUpdate() {
@@ -87,11 +82,13 @@ func (s *CollectorService) UpdateState() {
 	ms = append(ms, models.NewGauge("Sys", float64(m.Sys)))
 	ms = append(ms, models.NewGauge("TotalAlloc", float64(m.TotalAlloc)))
 
-	ms = append(ms, models.NewCounter("PollCount", s.getPollCountAndIncrease()))
 	ms = append(ms, models.NewGauge("RandomValue", rand.Float64()))
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
+	s.pollCount++
+	ms = append(ms, models.NewCounter("PollCount", s.pollCount))
 
 	s.state = ms
 }
