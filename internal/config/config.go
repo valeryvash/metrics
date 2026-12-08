@@ -16,6 +16,7 @@ type ServerConfig struct {
 type AgentConfig struct {
 	CollectorConfig
 	SenderConfig
+
 	ReportInterval time.Duration `env:"REPORT_INTERVAL" envDefault:"10s"`
 }
 
@@ -27,16 +28,23 @@ type SenderConfig struct {
 	ServerAddress string `env:"ADDRESS" envDefault:"localhost:8080"`
 }
 
-var (
-	agentFlagToEnvMap = map[string]string{
+func agentFlagToEnv(flag string) (string, bool) {
+	envName, ok := map[string]string{
 		"a": "ADDRESS",
 		"r": "REPORT_INTERVAL",
 		"p": "POLL_INTERVAL",
-	}
-	serverFlagToEnvMap = map[string]string{
+	}[flag]
+
+	return envName, ok
+}
+
+func serverFlagToEnv(flag string) (string, bool) {
+	envName, ok := map[string]string{
 		"a": "ADDRESS",
-	}
-)
+	}[flag]
+
+	return envName, ok
+}
 
 func LoadServerConfig(args, envs []string) (ServerConfig, error) {
 	var (
@@ -59,7 +67,7 @@ func LoadServerConfig(args, envs []string) (ServerConfig, error) {
 
 	var errClosure error
 	fSet.Visit(func(f *flag.Flag) {
-		envName, ok := serverFlagToEnvMap[f.Name]
+		envName, ok := serverFlagToEnv(f.Name)
 		if !ok {
 			errClosure = fmt.Errorf("passed flag name %s not found", f.Name)
 			return
@@ -107,7 +115,7 @@ func LoadAgentConfig(args, envs []string) (AgentConfig, error) {
 
 	var errClosure error
 	fSet.Visit(func(f *flag.Flag) {
-		envName, ok := agentFlagToEnvMap[f.Name]
+		envName, ok := agentFlagToEnv(f.Name)
 		if !ok {
 			errClosure = fmt.Errorf("passed flag name %s not found", f.Name)
 			return
@@ -124,7 +132,7 @@ func LoadAgentConfig(args, envs []string) (AgentConfig, error) {
 
 	for k, v := range envsMap {
 		if k == "REPORT_INTERVAL" || k == "POLL_INTERVAL" {
-			if _, err := time.ParseDuration(v); err != nil {
+			if _, errParse := time.ParseDuration(v); errParse != nil {
 				envsMap[k] = v + "s"
 			}
 		}
@@ -144,7 +152,8 @@ func LoadAgentConfig(args, envs []string) (AgentConfig, error) {
 
 	return aConfig, nil
 }
-func (a AgentConfig) Validate() (err error) {
+func (a AgentConfig) Validate() error {
+	var err error
 	if a.PollInterval > 10*time.Minute || a.PollInterval < 1*time.Second {
 		err = errors.Join(err, fmt.Errorf("poll interval out of range (1 sec:10min): %s", a.PollInterval))
 	}

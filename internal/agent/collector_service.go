@@ -88,6 +88,7 @@ func (s *CollectorService) UpdateState() {
 	ms = append(ms, models.NewGauge("TotalAlloc", float64(m.TotalAlloc)))
 
 	ms = append(ms, models.NewCounter("PollCount", s.getPollCountAndIncrease()))
+	//nolint:gosec // Учебное приложение. сrypto/rand не критичен здесь
 	ms = append(ms, models.NewGauge("RandomValue", rand.Float64()))
 
 	s.mu.Lock()

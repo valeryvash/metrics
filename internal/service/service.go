@@ -25,7 +25,9 @@ func NewService(r Repository) *Service {
 	}
 }
 
-func (s *Service) UpdateMetric(m models.Metrics) (err error) {
+func (s *Service) UpdateMetric(m models.Metrics) error {
+	var err error
+
 	err = m.Validate()
 	if err != nil {
 		return err
@@ -43,7 +45,8 @@ func (s *Service) UpdateMetric(m models.Metrics) (err error) {
 	return err
 }
 
-func validateTypeAndName(mType, name string) (err error) {
+func validateTypeAndName(mType, name string) error {
+	var err error
 	if name == "" {
 		err = errors.Join(err, models.ErrMetricNameIsEmpty)
 	}

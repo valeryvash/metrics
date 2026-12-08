@@ -32,7 +32,7 @@ func (h *Handler) GetAll(c *gin.Context) {
 		fmt.Fprint(&sBuilder, temp)
 	}
 	sBuilder.WriteString("</body></html>")
-	
+
 	c.Data(http.StatusOK, "text/html", []byte(sBuilder.String()))
 }
 

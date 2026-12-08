@@ -9,6 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
+
 	"github.com/valeryvash/metrics/internal/handler"
 	hMock "github.com/valeryvash/metrics/internal/handler/mocks"
 	models "github.com/valeryvash/metrics/internal/model"
@@ -16,6 +17,7 @@ import (
 
 func TestUpdateHandler(t *testing.T) {
 	gin.SetMode(gin.TestMode)
+	t.Parallel()
 
 	for _, testCase := range []struct {
 		name       string
@@ -38,7 +40,7 @@ func TestUpdateHandler(t *testing.T) {
 			name:   "wrong method - 404",
 			path:   "/update/gauge/Alloc/123.00",
 			method: http.MethodPatch,
-			service: func(m *hMock.Service) {
+			service: func(_ *hMock.Service) {
 			},
 			wantStatus: 404,
 		},
@@ -56,32 +58,34 @@ func TestUpdateHandler(t *testing.T) {
 			name:       "fail update - unknown metric type",
 			path:       "/update/buzzer/asdfdsfe/123",
 			method:     http.MethodPost,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 400,
 		},
 		{
 			name:       "fail update - empty metric name",
 			path:       "/update/counter//123",
 			method:     http.MethodPost,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 400,
 		},
 		{
 			name:       "fail update - empty path after update",
 			path:       "/update/",
 			method:     http.MethodPost,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 404,
 		},
 		{
 			name:       "fail update - no \"update\" in path",
 			path:       "/upd",
 			method:     http.MethodPost,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 404,
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			r := httptest.NewRequest(testCase.method, testCase.path, nil)
 			w := httptest.NewRecorder()
 
@@ -106,6 +110,7 @@ func TestUpdateHandler(t *testing.T) {
 
 func TestGetByNameHandler(t *testing.T) {
 	gin.SetMode(gin.TestMode)
+	t.Parallel()
 
 	for _, testCase := range []struct {
 		name       string
@@ -138,25 +143,27 @@ func TestGetByNameHandler(t *testing.T) {
 			name:       "fail to get - unknown metric type",
 			path:       "/value/buzzer/asdfdsfe",
 			method:     http.MethodGet,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 400,
 		},
 		{
 			name:       "fail to get - empty counter name",
 			path:       "/value/counter",
 			method:     http.MethodGet,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 404,
 		},
 		{
 			name:       "fail to patch",
 			path:       "/value/counter",
 			method:     http.MethodPatch,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 404,
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			r := httptest.NewRequest(testCase.method, testCase.path, nil)
 			w := httptest.NewRecorder()
 
@@ -181,6 +188,7 @@ func TestGetByNameHandler(t *testing.T) {
 
 func TestGetAllHandler(t *testing.T) {
 	gin.SetMode(gin.TestMode)
+	t.Parallel()
 
 	for _, testCase := range []struct {
 		name       string
@@ -225,11 +233,13 @@ func TestGetAllHandler(t *testing.T) {
 			name:       "fail to patch",
 			path:       "/",
 			method:     http.MethodPatch,
-			service:    func(m *hMock.Service) {},
+			service:    func(_ *hMock.Service) {},
 			wantStatus: 404,
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			r := httptest.NewRequest(testCase.method, testCase.path, nil)
 			w := httptest.NewRecorder()
 

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"github.com/gin-gonic/gin"
+
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
@@ -13,7 +14,7 @@ type getByNameRequest struct {
 func newGetByNameRequest(c *gin.Context) (getByNameRequest, error) {
 	var (
 		gReq getByNameRequest
-		err error
+		err  error
 	)
 	err = c.ShouldBindUri(&gReq)
 	if err != nil {
@@ -25,7 +26,7 @@ func newGetByNameRequest(c *gin.Context) (getByNameRequest, error) {
 
 type updateRequest struct {
 	getByNameRequest
-	
+
 	Value string `uri:"value" binding:"required"`
 }
 

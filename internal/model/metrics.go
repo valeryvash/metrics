@@ -11,6 +11,7 @@ const (
 	Gauge   = "gauge"
 )
 
+// Metrics is a domen model
 // NOTE: Не усложняем пример, вводя иерархическую вложенность структур.
 // Органичиваясь плоской моделью.
 // Delta и Value объявлены через указатели,
@@ -51,7 +52,9 @@ func NewMetric(mType string, name string, value string) (Metrics, error) {
 	}
 }
 
-func (m *Metrics) Validate() (err error) {
+func (m *Metrics) Validate() error {
+	var err error
+
 	if m.ID == "" {
 		err = errors.Join(err, ErrMetricNameIsEmpty)
 	}

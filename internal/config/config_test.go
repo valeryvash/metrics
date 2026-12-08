@@ -10,6 +10,8 @@ import (
 )
 
 func TestServerConfig(t *testing.T) {
+	t.Parallel()
+
 	testCases := []struct {
 		name       string
 		args       []string
@@ -60,14 +62,15 @@ func TestServerConfig(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			gotConfig, err := config.LoadServerConfig(tc.args, tc.envs)
 
 			if tc.wantError {
 				require.Error(t, err)
 				return
-			} else {
-				require.NoError(t, err)
 			}
+			require.NoError(t, err)
 
 			assert.Equal(t,
 				tc.wantConfig.BindAddress, gotConfig.BindAddress)
@@ -76,6 +79,8 @@ func TestServerConfig(t *testing.T) {
 }
 
 func TestAgentConfig(t *testing.T) {
+	t.Parallel()
+
 	testCases := []struct {
 		name       string
 		args       []string
@@ -163,14 +168,15 @@ func TestAgentConfig(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			gotConfig, err := config.LoadAgentConfig(tc.args, tc.envs)
 
 			if tc.wantError {
 				require.Error(t, err)
 				return
-			} else {
-				require.NoError(t, err)
 			}
+			require.NoError(t, err)
 
 			assert.Equal(t,
 				tc.wantConfig.ServerAddress, gotConfig.ServerAddress)
