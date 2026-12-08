@@ -25,6 +25,7 @@ func newGetByNameRequest(c *gin.Context) (getByNameRequest, error) {
 
 type updateRequest struct {
 	getByNameRequest
+	
 	Value string `uri:"value" binding:"required"`
 }
 

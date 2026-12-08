@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	sConfig, err := config.NewServerConfig(os.Args[1:])
+	sConfig, err := config.LoadServerConfig(os.Args[1:], os.Environ())
 	if err != nil {
 		log.Fatal(err)
 	}

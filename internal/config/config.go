@@ -5,60 +5,136 @@ import (
 	"flag"
 	"fmt"
 	"time"
+
+	"github.com/caarlos0/env/v11"
 )
 
 type ServerConfig struct {
-	BindAddress string
+	BindAddress string `env:"ADDRESS" envDefault:"localhost:8080"`
 }
 
 type AgentConfig struct {
-	ReportInterval time.Duration
 	CollectorConfig
 	SenderConfig
+	ReportInterval time.Duration `env:"REPORT_INTERVAL" envDefault:"10s"`
 }
 
 type CollectorConfig struct {
-	PollInterval time.Duration
+	PollInterval time.Duration `env:"POLL_INTERVAL" envDefault:"2s"`
 }
 
 type SenderConfig struct {
-	ServerAddress string
+	ServerAddress string `env:"ADDRESS" envDefault:"localhost:8080"`
 }
 
-func NewServerConfig(args []string) (ServerConfig, error) {
-	var sConfig ServerConfig
+var (
+	agentFlagToEnvMap = map[string]string{
+		"a": "ADDRESS",
+		"r": "REPORT_INTERVAL",
+		"p": "POLL_INTERVAL",
+	}
+	serverFlagToEnvMap = map[string]string{
+		"a": "ADDRESS",
+	}
+)
 
-	set := flag.NewFlagSet("server", flag.ContinueOnError)
+func LoadServerConfig(args, envs []string) (ServerConfig, error) {
+	var (
+		sConfig ServerConfig
+		err     error
 
-	set.StringVar(&sConfig.BindAddress, "a", "localhost:8080", "Bind address for server start")
+		envsMap map[string]string
+	)
 
-	err := set.Parse(args)
+	envsMap = env.ToMap(envs)
+
+	fSet := flag.NewFlagSet("server", flag.ContinueOnError)
+
+	fSet.String("a", "", "Bind address for server start")
+
+	err = fSet.Parse(args)
 	if err != nil {
 		return sConfig, fmt.Errorf("failed to parse server config: %w", err)
+	}
+
+	var errClosure error
+	fSet.Visit(func(f *flag.Flag) {
+		envName, ok := serverFlagToEnvMap[f.Name]
+		if !ok {
+			errClosure = fmt.Errorf("passed flag name %s not found", f.Name)
+			return
+		}
+
+		_, ok = envsMap[envName]
+		if !ok {
+			envsMap[envName] = f.Value.String()
+		}
+	})
+	if errClosure != nil {
+		return sConfig, errClosure
+	}
+
+	err = env.ParseWithOptions(&sConfig, env.Options{
+		Environment: envsMap,
+	})
+	if err != nil {
+		return sConfig, fmt.Errorf("failed to parse envs: %w", err)
 	}
 
 	return sConfig, nil
 }
 
-func NewAgentConfig(args []string) (aConfig AgentConfig, err error) {
+func LoadAgentConfig(args, envs []string) (AgentConfig, error) {
 	var (
-		reportInterval string
-		pollInterval   string
+		aConfig AgentConfig
+		err     error
+
+		envsMap map[string]string
 	)
-	set := flag.NewFlagSet("agent", flag.ContinueOnError)
 
-	set.StringVar(&aConfig.ServerAddress, "a", "localhost:8080", "Address for server metrics update")
-	set.StringVar(&reportInterval, "r", "10", "reportInterval: period for metrics send")
-	set.StringVar(&pollInterval, "p", "2", "pollInterval: period for metrics update")
+	envsMap = env.ToMap(envs)
 
-	err = set.Parse(args)
+	fSet := flag.NewFlagSet("agent", flag.ContinueOnError)
+
+	fSet.String("a", "", "Address for server metrics update")
+	fSet.String("r", "", "reportInterval: period for metrics send")
+	fSet.String("p", "", "pollInterval: period for metrics update")
+
+	err = fSet.Parse(args)
 	if err != nil {
 		return aConfig, fmt.Errorf("failed to parse agent config: %w", err)
 	}
 
-	err = parseStringsToDuration(&aConfig,  pollInterval, reportInterval)
+	var errClosure error
+	fSet.Visit(func(f *flag.Flag) {
+		envName, ok := agentFlagToEnvMap[f.Name]
+		if !ok {
+			errClosure = fmt.Errorf("passed flag name %s not found", f.Name)
+			return
+		}
+
+		_, ok = envsMap[envName]
+		if !ok {
+			envsMap[envName] = f.Value.String()
+		}
+	})
+	if errClosure != nil {
+		return aConfig, errClosure
+	}
+
+	for k, v := range envsMap {
+		if k == "REPORT_INTERVAL" || k == "POLL_INTERVAL" {
+			if _, err := time.ParseDuration(v); err != nil {
+				envsMap[k] = v + "s"
+			}
+		}
+	}
+
+	err = env.ParseWithOptions(&aConfig, env.Options{
+		Environment: envsMap,
+	})
 	if err != nil {
-		return aConfig, fmt.Errorf("failed to parse strings to duration for agent config: %w", err)
+		return aConfig, fmt.Errorf("failed to parse envs: %w", err)
 	}
 
 	err = aConfig.Validate()
@@ -68,25 +144,6 @@ func NewAgentConfig(args []string) (aConfig AgentConfig, err error) {
 
 	return aConfig, nil
 }
-
-func parseStringsToDuration(a *AgentConfig, pollInterval, reportInterval string) (err error) {
-	temp1, err1 := time.ParseDuration(pollInterval + "s")
-	if err1 != nil {
-		err = errors.Join(err, err1)
-	} else {
-		a.PollInterval = temp1
-	}
-
-	temp2, err2 := time.ParseDuration(reportInterval + "s")
-	if err2 != nil {
-		err = errors.Join(err, err2)
-	} else {
-		a.ReportInterval = temp2
-	}
-
-	return err
-}
-
 func (a AgentConfig) Validate() (err error) {
 	if a.PollInterval > 10*time.Minute || a.PollInterval < 1*time.Second {
 		err = errors.Join(err, fmt.Errorf("poll interval out of range (1 sec:10min): %s", a.PollInterval))

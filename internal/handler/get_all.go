@@ -29,7 +29,7 @@ func (h *Handler) GetAll(c *gin.Context) {
 			getStringFromFloat(v.Value),
 			html.EscapeString(v.Hash),
 		)
-		fmt.Print(&sBuilder, temp)
+		fmt.Fprint(&sBuilder, temp)
 	}
 	sBuilder.WriteString("</body></html>")
 	

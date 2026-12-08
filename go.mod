@@ -3,6 +3,7 @@ module github.com/valeryvash/metrics
 go 1.26.4
 
 require (
+	github.com/caarlos0/env/v11 v11.4.2
 	github.com/gin-gonic/gin v1.12.0
 	github.com/stretchr/testify v1.12.1
 )
