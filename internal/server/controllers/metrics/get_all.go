@@ -1,4 +1,4 @@
-package handler
+package metrics
 
 import (
 	"fmt"
@@ -12,10 +12,10 @@ import (
 
 const nilConst = ""
 
-func (h *Handler) GetAll(c *gin.Context) {
-	m, err := h.s.GetAllMetrics()
+func (ctr *Controller) GetAll(c *gin.Context) {
+	m, err := ctr.s.GetAllMetrics()
 	if err != nil {
-		errInternalServerError(c)
+		handleError(c, err)
 		return
 	}
 

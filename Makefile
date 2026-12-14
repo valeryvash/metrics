@@ -1,4 +1,4 @@
-.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 test5 generate full
+.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 test5 generate full lint
 
 statictest:
 	STATIC_TEST=$$(command -v statictest); \
@@ -72,7 +72,10 @@ test5:
 
 test: statictest test0 test1 test2 test3 test4 test5
 
-full: build test clean
+lint:
+	golangci-lint run
+
+full: lint build test clean
 
 generate:
 	@go generate ./...

@@ -38,13 +38,13 @@ func NewMetric(mType string, name string, value string) (Metrics, error) {
 	case Counter:
 		delta, err := strconv.ParseInt(value, 10, 64)
 		if err != nil {
-			return Metrics{}, err
+			return Metrics{}, fmt.Errorf("%w: %w", ErrMetricShallContainCorrectValue, err)
 		}
 		return NewCounter(name, delta), nil
 	case Gauge:
 		value, err := strconv.ParseFloat(value, 64)
 		if err != nil {
-			return Metrics{}, err
+			return Metrics{}, fmt.Errorf("%w: %w", ErrMetricShallContainCorrectValue, err)
 		}
 		return NewGauge(name, value), nil
 	default:

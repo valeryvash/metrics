@@ -1,4 +1,4 @@
-package handler_test
+package metrics_test
 
 import (
 	"errors"
@@ -10,9 +10,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 
-	"github.com/valeryvash/metrics/internal/handler"
-	hMock "github.com/valeryvash/metrics/internal/handler/mocks"
 	models "github.com/valeryvash/metrics/internal/model"
+	"github.com/valeryvash/metrics/internal/server/controllers/metrics"
+	hMock "github.com/valeryvash/metrics/internal/server/controllers/metrics/mocks"
 )
 
 func TestUpdateHandler(t *testing.T) {
@@ -93,10 +93,10 @@ func TestUpdateHandler(t *testing.T) {
 
 			testCase.service(mockService)
 
-			h := handler.NewHandler(mockService)
+			c := metrics.NewController(mockService)
 
 			e := gin.New()
-			h.RegisterRoutesGIN(e)
+			c.RegisterController(e)
 
 			e.ServeHTTP(w, r)
 
@@ -171,10 +171,10 @@ func TestGetByNameHandler(t *testing.T) {
 
 			testCase.service(mockService)
 
-			h := handler.NewHandler(mockService)
+			c := metrics.NewController(mockService)
 
 			e := gin.New()
-			h.RegisterRoutesGIN(e)
+			c.RegisterController(e)
 
 			e.ServeHTTP(w, r)
 
@@ -247,10 +247,10 @@ func TestGetAllHandler(t *testing.T) {
 
 			testCase.service(mockService)
 
-			h := handler.NewHandler(mockService)
+			c := metrics.NewController(mockService)
 
 			e := gin.New()
-			h.RegisterRoutesGIN(e)
+			c.RegisterController(e)
 
 			e.ServeHTTP(w, r)
 

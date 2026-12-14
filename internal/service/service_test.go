@@ -5,14 +5,11 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/valeryvash/metrics/internal/handler"
 	models "github.com/valeryvash/metrics/internal/model"
 	"github.com/valeryvash/metrics/internal/service"
 
 	sMock "github.com/valeryvash/metrics/internal/service/mocks"
 )
-
-var _ handler.Service = (*service.Service)(nil)
 
 func TestUpdateMetric(t *testing.T) {
 	t.Parallel()

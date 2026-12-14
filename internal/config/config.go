@@ -9,8 +9,15 @@ import (
 	"github.com/caarlos0/env/v11"
 )
 
+type LoggerConfig struct {
+	Level string `env:"LEVEL" envDefault:"INFO"`
+}
+
 type ServerConfig struct {
-	BindAddress string `env:"ADDRESS" envDefault:"localhost:8080"`
+	LoggerConfig `env:"LOGGER"`
+
+	BindAddress       string        `env:"ADDRESS"              envDefault:"localhost:8080"`
+	ReadHeaderTimeout time.Duration `env:"READ_HEADER_DURATION" envDefault:"5s"`
 }
 
 type AgentConfig struct {
@@ -41,6 +48,8 @@ func agentFlagToEnv(flag string) (string, bool) {
 func serverFlagToEnv(flag string) (string, bool) {
 	envName, ok := map[string]string{
 		"a": "ADDRESS",
+		"r": "READ_HEADER_DURATION",
+		"l": "LOGGING_LEVEL",
 	}[flag]
 
 	return envName, ok
@@ -59,6 +68,8 @@ func LoadServerConfig(args, envs []string) (ServerConfig, error) {
 	fSet := flag.NewFlagSet("server", flag.ContinueOnError)
 
 	fSet.String("a", "", "Bind address for server start")
+	fSet.String("r", "", "Read header duration for server")
+	fSet.String("l", "", "Logging level")
 
 	err = fSet.Parse(args)
 	if err != nil {
@@ -80,6 +91,14 @@ func LoadServerConfig(args, envs []string) (ServerConfig, error) {
 	})
 	if errClosure != nil {
 		return sConfig, errClosure
+	}
+
+	for k, v := range envsMap {
+		if k == "READ_HEADER_DURATION" {
+			if _, errParse := time.ParseDuration(v); errParse != nil {
+				envsMap[k] = v + "s"
+			}
+		}
 	}
 
 	err = env.ParseWithOptions(&sConfig, env.Options{
@@ -152,13 +171,20 @@ func LoadAgentConfig(args, envs []string) (AgentConfig, error) {
 
 	return aConfig, nil
 }
+
 func (a AgentConfig) Validate() error {
 	var err error
 	if a.PollInterval > 10*time.Minute || a.PollInterval < 1*time.Second {
-		err = errors.Join(err, fmt.Errorf("poll interval out of range (1 sec:10min): %s", a.PollInterval))
+		err = errors.Join(
+			err,
+			fmt.Errorf("poll interval out of range (1 sec:10min): %s", a.PollInterval),
+		)
 	}
 	if a.ReportInterval > 10*time.Minute || a.ReportInterval < 1*time.Second {
-		err = errors.Join(err, fmt.Errorf("report interval out of range (1 sec:10min): %s", a.ReportInterval))
+		err = errors.Join(
+			err,
+			fmt.Errorf("report interval out of range (1 sec:10min): %s", a.ReportInterval),
+		)
 	}
 
 	return err
