@@ -1,7 +1,6 @@
-package handler
+package metrics
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -10,7 +9,7 @@ import (
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
-func (h *Handler) GetByName(c *gin.Context) {
+func (ctr *Controller) GetByName(c *gin.Context) {
 	var (
 		gReq getByNameRequest
 		err  error
@@ -18,23 +17,20 @@ func (h *Handler) GetByName(c *gin.Context) {
 
 	gReq, err = newGetByNameRequest(c)
 	if err != nil {
-		errBadRequest(c)
+		handleError(c, err)
 		return
 	}
 
-	metric, err := h.s.GetMetricByTypeAndName(gReq.Type, gReq.Name)
+	metric, err := ctr.s.GetMetricByTypeAndName(gReq.Type, gReq.Name)
 	if err != nil {
-		if errors.Is(err, models.ErrMetricNotFoundByName) {
-			errNotFound(c)
-			return
-		}
-		errInternalServerError(c)
+		handleError(c, err)
 		return
 	}
 
 	v, err := getValueFromMetricsByType(metric)
 	if err != nil {
-		errBadRequest(c)
+		handleError(c, err)
+		return
 	}
 	c.String(http.StatusOK, v)
 }

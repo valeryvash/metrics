@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	aConfig, err := config.NewAgentConfig(os.Args[1:])
+	aConfig, err := config.LoadAgentConfig(os.Args[1:], os.Environ())
 	if err != nil {
 		log.Fatal(err)
 	}

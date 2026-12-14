@@ -5,16 +5,14 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"github.com/valeryvash/metrics/internal/handler"
 	models "github.com/valeryvash/metrics/internal/model"
 	"github.com/valeryvash/metrics/internal/service"
 
 	sMock "github.com/valeryvash/metrics/internal/service/mocks"
 )
 
-var _ handler.Service = (*service.Service)(nil)
-
 func TestUpdateMetric(t *testing.T) {
+	t.Parallel()
 
 	for _, testCase := range []struct {
 		name          string
@@ -25,7 +23,7 @@ func TestUpdateMetric(t *testing.T) {
 		{
 			name:          "invalid struct: no name - validation error",
 			inMetrics:     models.NewGauge("", 1.5),
-			repository:    func(r *sMock.Repository) {},
+			repository:    func(_ *sMock.Repository) {},
 			expectedError: true,
 		},
 		{
@@ -54,6 +52,8 @@ func TestUpdateMetric(t *testing.T) {
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockRepository := sMock.NewRepository(t)
 			testCase.repository(mockRepository)
 
@@ -71,6 +71,7 @@ func TestUpdateMetric(t *testing.T) {
 }
 
 func TestGetMetricByName(t *testing.T) {
+	t.Parallel()
 
 	for _, testCase := range []struct {
 		name          string
@@ -83,7 +84,7 @@ func TestGetMetricByName(t *testing.T) {
 			name:          "invalid struct: no name - validation error",
 			inMetricsType: models.Gauge,
 			inMetricsName: "",
-			repository:    func(r *sMock.Repository) {},
+			repository:    func(_ *sMock.Repository) {},
 			expectedError: true,
 		},
 		{
@@ -106,6 +107,8 @@ func TestGetMetricByName(t *testing.T) {
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockRepository := sMock.NewRepository(t)
 			testCase.repository(mockRepository)
 
@@ -123,6 +126,7 @@ func TestGetMetricByName(t *testing.T) {
 }
 
 func TestGetAll(t *testing.T) {
+	t.Parallel()
 
 	for _, testCase := range []struct {
 		name          string
@@ -145,6 +149,8 @@ func TestGetAll(t *testing.T) {
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			mockRepository := sMock.NewRepository(t)
 			testCase.repository(mockRepository)
 

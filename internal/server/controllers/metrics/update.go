@@ -1,4 +1,4 @@
-package handler
+package metrics
 
 import (
 	"net/http"
@@ -7,7 +7,7 @@ import (
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
-func (h *Handler) Update(c *gin.Context) {
+func (ctr *Controller) Update(c *gin.Context) {
 	var (
 		m   models.Metrics
 		err error
@@ -15,13 +15,13 @@ func (h *Handler) Update(c *gin.Context) {
 
 	m, err = newUpdateRequest(c)
 	if err != nil {
-		errBadRequest(c)
+		handleError(c, err)
 		return
 	}
 
-	err = h.s.UpdateMetric(m)
+	err = ctr.s.UpdateMetric(m)
 	if err != nil {
-		errBadRequest(c)
+		handleError(c, err)
 		return
 	}
 

@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"math/rand"
+	"math/rand/v2"
 	"runtime"
 	"sync"
 	"time"
@@ -81,7 +81,7 @@ func (s *CollectorService) UpdateState() {
 	ms = append(ms, models.NewGauge("StackSys", float64(m.StackSys)))
 	ms = append(ms, models.NewGauge("Sys", float64(m.Sys)))
 	ms = append(ms, models.NewGauge("TotalAlloc", float64(m.TotalAlloc)))
-
+	//nolint:gosec // Учебное приложение. сrypto/rand не критичен здесь
 	ms = append(ms, models.NewGauge("RandomValue", rand.Float64()))
 
 	s.mu.Lock()
