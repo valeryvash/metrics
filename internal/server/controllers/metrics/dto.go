@@ -1,7 +1,10 @@
-package handler
+package metrics
 
 import (
+	"fmt"
+
 	"github.com/gin-gonic/gin"
+
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
@@ -13,11 +16,11 @@ type getByNameRequest struct {
 func newGetByNameRequest(c *gin.Context) (getByNameRequest, error) {
 	var (
 		gReq getByNameRequest
-		err error
+		err  error
 	)
 	err = c.ShouldBindUri(&gReq)
 	if err != nil {
-		return getByNameRequest{}, err
+		return getByNameRequest{}, fmt.Errorf("%w: %w", ErrCantBindUpdateRequest, err)
 	}
 
 	return gReq, nil
@@ -25,6 +28,7 @@ func newGetByNameRequest(c *gin.Context) (getByNameRequest, error) {
 
 type updateRequest struct {
 	getByNameRequest
+
 	Value string `uri:"value" binding:"required"`
 }
 
@@ -39,7 +43,7 @@ func newUpdateRequest(c *gin.Context) (models.Metrics, error) {
 	)
 	err := c.ShouldBindUri(&uReq)
 	if err != nil {
-		return m, err
+		return m, fmt.Errorf("%w: %w", ErrCantBindUpdateRequest, err)
 	}
 
 	return uReq.toModel()

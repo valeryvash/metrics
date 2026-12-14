@@ -1,6 +1,7 @@
 package agent
 
 import (
+	//nolint: depguard // TODO: replace after adding logger to the app
 	"log"
 	"time"
 

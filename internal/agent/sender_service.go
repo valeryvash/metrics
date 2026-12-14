@@ -10,6 +10,8 @@ import (
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
+const clientTimeout = 5 * time.Second
+
 type SenderService struct {
 	client     *http.Client
 	serverAddr string
@@ -18,7 +20,7 @@ type SenderService struct {
 func NewSenderService(config config.SenderConfig) *SenderService {
 	return &SenderService{
 		client: &http.Client{
-			Timeout: 5 * time.Second,
+			Timeout: clientTimeout,
 		},
 		serverAddr: config.ServerAddress,
 	}
@@ -38,6 +40,7 @@ func (s *SenderService) getUpdatePath(m models.Metrics) (string, error) {
 }
 
 func (s *SenderService) postMetric(path string) error {
+	//nolint:noctx // TODO: replace for global context usage
 	req, err := http.NewRequest(http.MethodPost, path, nil)
 	if err != nil {
 		return fmt.Errorf("path [%s] new request err: %w", path, err)

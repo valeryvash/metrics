@@ -1,7 +1,7 @@
 package agent
 
 import (
-	"math/rand"
+	"math/rand/v2"
 	"runtime"
 	"sync"
 	"time"

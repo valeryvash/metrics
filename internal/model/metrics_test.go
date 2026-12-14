@@ -4,10 +4,13 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
 	models "github.com/valeryvash/metrics/internal/model"
 )
 
 func TestMetricsValidate(t *testing.T) {
+	t.Parallel()
+
 	for _, testCase := range []struct {
 		name             string
 		m                models.Metrics
@@ -99,6 +102,8 @@ func TestMetricsValidate(t *testing.T) {
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+
 			err := testCase.m.Validate()
 
 			if len(testCase.expectedErrorsIs) == 0 {
@@ -111,5 +116,4 @@ func TestMetricsValidate(t *testing.T) {
 			}
 		})
 	}
-
 }
