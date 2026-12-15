@@ -29,6 +29,7 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
+	slog.SetDefault(logger)
 
 	defer func() {
 		err = errors.Join(err, syncLogger())
@@ -47,5 +48,6 @@ func run() (err error) {
 		logger.Error("server app failed", slog.Any("error", err))
 		return err
 	}
+
 	return nil
 }

@@ -1,4 +1,4 @@
-.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 test5 test6 generate full lint
+.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 test5 test6 test7 generate full lint
 
 statictest:
 	STATIC_TEST=$$(command -v statictest); \
@@ -82,8 +82,19 @@ test6:
 	-server-port=$$SERVER_PORT \
 	-source-path=.
 	
-
-test: statictest test0 test1 test2 test3 test4 test5 test6
+test7:
+	SERVER_PORT=$$(random unused-port); \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$$(random tempfile); \
+	echo "=== test7 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test7 === \r\n "; \
+    metricstest_v2 -test.v -test.run=^TestIteration7$ \
+    -agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+	
+test: statictest test0 test1 test2 test3 test4 test5 test6 test7
 
 lint:
 	golangci-lint run

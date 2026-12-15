@@ -1,6 +1,7 @@
 package metrics
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -8,20 +9,36 @@ import (
 )
 
 func (ctr *Controller) Update(c *gin.Context) {
-	var (
-		m   models.Metrics
-		err error
-	)
+	var uReq updateRequest
 
-	m, err = newUpdateRequest(c)
-	if err != nil {
-		handleError(c, err)
+	if err := c.ShouldBindUri(&uReq); err != nil {
+		ctr.handleError(c, fmt.Errorf("%w: %w", ErrCantBindUpdateRequest, err))
 		return
 	}
 
-	err = ctr.s.UpdateMetric(m)
+	m, err := uReq.toModel()
 	if err != nil {
-		handleError(c, err)
+		ctr.handleError(c, err)
+		return
+	}
+
+	ctr.update(c, m)
+}
+
+func (ctr *Controller) UpdateJSON(c *gin.Context) {
+	var m models.Metrics
+
+	if err := c.ShouldBindJSON(&m); err != nil {
+		ctr.handleError(c, fmt.Errorf("%w: %w", ErrCantBindUpdateRequest, err))
+		return
+	}
+
+	ctr.update(c, m)
+}
+
+func (ctr *Controller) update(c *gin.Context, m models.Metrics) {
+	if err := ctr.s.UpdateMetric(m); err != nil {
+		ctr.handleError(c, err)
 		return
 	}
 

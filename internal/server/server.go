@@ -27,7 +27,7 @@ func NewServer(o Option) *http.Server {
 
 	mainGroup := router.Group("/")
 	{
-		metrics.NewController(o.Service).RegisterController(mainGroup)
+		metrics.NewController(o.Service, *o.Logger).RegisterController(mainGroup)
 	}
 
 	return &http.Server{

@@ -15,7 +15,7 @@ const nilConst = ""
 func (ctr *Controller) GetAll(c *gin.Context) {
 	m, err := ctr.s.GetAllMetrics()
 	if err != nil {
-		handleError(c, err)
+		ctr.handleError(c, err)
 		return
 	}
 
