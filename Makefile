@@ -1,4 +1,4 @@
-.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 generate
+.PHONY: statictest sbuild abuild build sclean aclean clean test test0 test1 test2 test3 test4 test5 test6 test7 generate full lint
 
 statictest:
 	STATIC_TEST=$$(command -v statictest); \
@@ -48,17 +48,70 @@ test3:
 
 test4:
 	SERVER_PORT=$$(random unused-port); \
-	echo "Using port: $$SERVER_PORT"; \
 	ADDRESS="localhost:$${SERVER_PORT}"; \
 	TEMP_FILE=$(random tempfile); \
-	echo "Using tempfile: $$TEMP_FILE"; \
+	echo "=== test4 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test4 === \r\n "; \
 	metricstest_v2 -test.v -test.run="^TestIteration4$$" \
 	-agent-binary-path=cmd/agent/agent \
 	-binary-path=cmd/server/server \
 	-server-port=$$SERVER_PORT \
 	-source-path=.
 
-test: test0 test1 test2 test3 test4
+test5:
+	SERVER_PORT=$$(random unused-port); \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$$(random tempfile); \
+	echo "=== test5 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test5 === \r\n "; \
+    metricstest_v2 -test.v -test.run=^TestIteration5$ \
+    -agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+
+test6:
+	SERVER_PORT=$$(random unused-port); \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$$(random tempfile); \
+	echo "=== test6 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test6 === \r\n "; \
+    metricstest_v2 -test.v -test.run=^TestIteration6$ \
+    -agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+	
+test7:
+	SERVER_PORT=$$(random unused-port); \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$$(random tempfile); \
+	echo "=== test7 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test7 === \r\n "; \
+    metricstest_v2 -test.v -test.run=^TestIteration7$ \
+    -agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+	
+test8:
+	SERVER_PORT=$$(random unused-port); \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$$(random tempfile); \
+	echo "=== test8 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test8 === \r\n "; \
+    metricstest_v2 -test.v -test.run=^TestIteration8$ \
+    -agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+	
+test: statictest test0 test1 test2 test3 test4 test5 test6 test7 test8
+
+lint:
+	golangci-lint run
+
+full: lint build test clean
 
 generate:
 	@go generate ./...
