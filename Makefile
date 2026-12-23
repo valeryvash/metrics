@@ -94,7 +94,19 @@ test7:
 	-server-port=$$SERVER_PORT \
 	-source-path=.
 	
-test: statictest test0 test1 test2 test3 test4 test5 test6 test7
+test8:
+	SERVER_PORT=$$(random unused-port); \
+	ADDRESS="localhost:$${SERVER_PORT}"; \
+	TEMP_FILE=$$(random tempfile); \
+	echo "=== test8 === \r\n Using: port: $$SERVER_PORT | address: $$ADDRESS | tempfile: $$TEMP_FILE \r\n"; \
+	echo "=== test8 === \r\n "; \
+    metricstest_v2 -test.v -test.run=^TestIteration8$ \
+    -agent-binary-path=cmd/agent/agent \
+	-binary-path=cmd/server/server \
+	-server-port=$$SERVER_PORT \
+	-source-path=.
+	
+test: statictest test0 test1 test2 test3 test4 test5 test6 test7 test8
 
 lint:
 	golangci-lint run

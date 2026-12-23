@@ -2,6 +2,7 @@ package agent
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -40,6 +41,7 @@ func (s *SenderService) postMetric(body []byte) error {
 		return fmt.Errorf("failed create request for update metric: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Content-Encoding", "gzip")
 
 	resp, err := s.client.Do(req)
 	if err != nil {
@@ -62,7 +64,19 @@ func (s *SenderService) SendMetrics(m []models.Metrics) error {
 		if err != nil {
 			return err
 		}
-		bodies = append(bodies, b)
+		var buf bytes.Buffer
+		w := gzip.NewWriter(&buf)
+		_, err = w.Write(b)
+		if err != nil {
+			return err
+		}
+
+		err = w.Close()
+		if err != nil {
+			return err
+		}
+
+		bodies = append(bodies, buf.Bytes())
 	}
 
 	for _, b := range bodies {

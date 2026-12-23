@@ -1,4 +1,4 @@
-package middleware_test
+package logging_test
 
 import (
 	"bytes"
@@ -10,7 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
-	"github.com/valeryvash/metrics/internal/server/middleware"
+	mLogging "github.com/valeryvash/metrics/internal/server/middleware/logging"
 )
 
 func TestWithLogging(t *testing.T) {
@@ -76,7 +76,7 @@ func TestWithLogging(t *testing.T) {
 			logger := slog.New(slog.NewJSONHandler(&logs, nil))
 
 			e := gin.New()
-			e.Use(middleware.WithLogging(logger))
+			e.Use(mLogging.NewLogging(logger).WithLogging)
 
 			tt.h(e)
 
